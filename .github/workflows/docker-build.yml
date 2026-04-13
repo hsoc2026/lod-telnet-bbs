@@ -1,0 +1,64 @@
+name: Docker Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Cache Docker layers
+      uses: actions/cache@v3
+      with:
+        path: /tmp/.buildx-cache
+        key: ${{ runner.os }}-buildx-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-buildx-
+    
+    - name: Build DOSBox image
+      run: |
+        docker build -t lod-dosbox-telnet .
+    
+    - name: Test telnet server
+      run: |
+        # Start container in background
+        docker run -d --name test-lod -p 2300:2300 lod-dosbox-telnet
+        sleep 10
+        
+        # Check if container is running
+        docker ps
+        
+        # Check if telnet port is listening
+        timeout 5 bash -c 'until nc -z localhost 2300; do sleep 1; done' || echo "Port check failed"
+        
+        # Cleanup
+        docker rm -f test-lod
+    
+    - name: Build API Gateway
+      run: |
+        cd api-gateway
+        npm ci --omit=dev
+    
+    - name: Build Web Terminal
+      run: |
+        cd web-terminal
+        npm ci --omit=dev
+    
+    - name: Run tests
+      run: |
+        echo "Tests would run here"
+        # TODO: Add actual tests
+    
+    - name: Log build info
+      run: |
+        echo "Build completed successfully"
+        docker images

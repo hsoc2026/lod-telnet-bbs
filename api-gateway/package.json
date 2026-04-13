@@ -1,0 +1,33 @@
+{
+  "name": "@lod/api-gateway",
+  "version": "0.1.0",
+  "description": "WebSocket/Telnet API Gateway for LOD BBS",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --verbose --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/ test/",
+    "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\""
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "ws": "^8.14.0",
+    "telnet-client": "^2.0.0",
+    "ansi-to-html": "^0.7.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "nodemon": "^3.0.0",
+    "eslint": "^8.53.0",
+    "prettier": "^3.0.3"
+  },
+  "keywords": ["lod", "bbs", "telnet", "websocket", "api", "gateway"],
+  "author": "LOD Team",
+  "license": "MIT"
+}
